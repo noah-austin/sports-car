@@ -320,35 +320,42 @@ input:focus-visible {
   text-decoration: line-through;
 }
 
-/* Max card */
-.max-card {
-  border-color: rgba(239, 68, 68, 0.45);
-  background: linear-gradient(160deg, rgba(239, 68, 68, 0.1), transparent 50%), var(--surface);
+/* Home lists */
+.hero-classes {
+  margin-top: 10px;
 }
-.max-head {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-.facts {
+.followed,
+.stories,
+.upcoming {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 0.94rem;
+  gap: 12px;
 }
-.facts li {
-  padding-left: 14px;
-  position: relative;
+.followed li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
-.facts li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.62em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--bad);
+.stories li {
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+.story-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 2px;
+}
+.story-title {
+  font-weight: 650;
+}
+.upcoming li {
+  display: flex;
+  flex-direction: column;
+}
+.card .link {
+  align-self: center;
 }
 
 /* Timeline */
@@ -407,11 +414,6 @@ input:focus-visible {
   flex-direction: column;
   align-items: center;
   text-align: center;
-}
-.ct-count {
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.1;
 }
 .ct-name {
   font-weight: 700;
@@ -623,9 +625,6 @@ input:focus-visible {
   border-radius: 12px;
   padding: 12px;
 }
-.entry.is-max {
-  border-color: rgba(239, 68, 68, 0.6);
-}
 .entry-body {
   flex: 1;
   min-width: 0;
@@ -658,11 +657,6 @@ input:focus-visible {
   font-style: italic;
   background: transparent;
   border: 1px dashed var(--line);
-}
-.entry-drivers .hl {
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 700;
 }
 .entry-note {
   font-size: 0.84rem;

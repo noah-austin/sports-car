@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  CHECKERED_FLAG,
   CLASSES,
   DATA_AS_OF,
   DATA_NOTES,
   ENTRIES,
   GLOSSARY,
-  GREEN_FLAG,
-  KEY_DATES,
+  NEXT_EVENT_DATES,
   LESSONS,
   QUIZ,
   ROUNDS,
+  STORYLINES,
   classById,
   type ClassId,
   type Entry,
+  type Round,
 } from './data'
 
 type Tab = 'home' | 'learn' | 'classes' | 'grid' | 'season' | 'glossary'
@@ -80,31 +80,51 @@ function NumberPanel({ entry }: { entry: Entry }) {
 
 /* ---------- Home ---------- */
 
-function Countdown() {
-  const now = useNow()
-  const start = GREEN_FLAG.getTime()
-  const end = CHECKERED_FLAG.getTime()
+const DAY = 86400000
 
-  if (now >= end) {
-    return <div className="countdown-live">The 2027 Rolex 24 is in the books.</div>
+function roundTimes(r: Round) {
+  // Without a published green-flag time, count down to local midnight of race day.
+  const start = r.start ? new Date(r.start).getTime() : new Date(`${r.date}T00:00:00`).getTime()
+  const end = r.end ? new Date(r.end).getTime() : start + DAY
+  return { start, end, exact: Boolean(r.start) }
+}
+
+function Countdown({ round }: { round: Round }) {
+  const now = useNow()
+  const { start, end, exact } = roundTimes(round)
+  const racing = exact && now >= start && now < end
+
+  if (!exact) {
+    const days = Math.max(0, Math.ceil((start - now) / DAY))
+    return (
+      <div>
+        <div className="eyebrow">Race day in</div>
+        <div className="countdown">
+          <div className="cd-cell">
+            <span className="cd-num">{days}</span>
+            <span className="cd-label">{days === 1 ? 'day' : 'days'}</span>
+          </div>
+        </div>
+      </div>
+    )
   }
-  const racing = now >= start
-  const diff = (racing ? end : start) - now
-  const d = Math.floor(diff / 86400000)
-  const h = Math.floor((diff % 86400000) / 3600000)
+
+  const diff = Math.max(0, (racing ? end : start) - now)
+  const d = Math.floor(diff / DAY)
+  const h = Math.floor((diff % DAY) / 3600000)
   const m = Math.floor((diff % 3600000) / 60000)
-  const s = Math.floor((diff % 60000) / 1000)
-  const cells = racing
+  const sec = Math.floor((diff % 60000) / 1000)
+  const cells: [number, string][] = racing
     ? [
         [h + d * 24, 'hours'],
         [m, 'min'],
-        [s, 'sec'],
+        [sec, 'sec'],
       ]
     : [
         [d, 'days'],
         [h, 'hours'],
         [m, 'min'],
-        [s, 'sec'],
+        [sec, 'sec'],
       ]
   return (
     <div>
@@ -124,44 +144,69 @@ function Countdown() {
 function Home({
   done,
   quizBest,
+  favs,
   go,
   openLesson,
 }: {
   done: string[]
   quizBest: number
+  favs: string[]
   go: (t: Tab) => void
   openLesson: (id: string) => void
 }) {
-  const next = LESSONS.find((l) => !done.includes(l.id))
+  const now = useNow(60000)
+  const nextRound = ROUNDS.find((r) => roundTimes(r).end > now)
+  const upcoming = nextRound ? ROUNDS.filter((r) => r.n > nextRound.n).slice(0, 3) : []
+  const nextLesson = LESSONS.find((l) => !done.includes(l.id))
   const lessonPct = done.length / LESSONS.length
   const quizPct = quizBest / QUIZ.length
-  const ready = Math.round((lessonPct * 0.7 + quizPct * 0.3) * 100)
-  const max = ENTRIES.find((e) => e.num === '03')!
+  const fluency = Math.round((lessonPct * 0.7 + quizPct * 0.3) * 100)
+  const followed = ENTRIES.filter((e) => favs.includes(entryKey(e)))
+  const showDates = nextRound?.n === 1
 
   return (
     <div className="stack">
-      <section className="hero">
-        <div className="hero-title">
-          <h1>Rolex 24 At Daytona</h1>
-          <p>65th running · Jan 30–31, 2027 · Daytona Beach, FL</p>
-        </div>
-        <Countdown />
-      </section>
+      {nextRound ? (
+        <section className="hero">
+          <div className="hero-title">
+            <div className="eyebrow">
+              Next race · Round {nextRound.n} of {ROUNDS.length}
+            </div>
+            <h1>{nextRound.name}</h1>
+            <p>
+              {nextRound.dates}, 2027 · {nextRound.track} · {nextRound.length}
+            </p>
+            <div className="round-classes hero-classes">
+              {nextRound.classes.map((c) => (
+                <ClassChip key={c} id={c} />
+              ))}
+            </div>
+          </div>
+          <Countdown round={nextRound} />
+        </section>
+      ) : (
+        <section className="hero">
+          <div className="hero-title">
+            <h1>The 2027 season is complete</h1>
+            <p>Update src/data.ts with the next season's schedule.</p>
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <div className="row-between">
-          <h2>Rolex ready</h2>
-          <span className="big-pct">{ready}%</span>
+          <h2>Your IMSA fluency</h2>
+          <span className="big-pct">{fluency}%</span>
         </div>
         <div className="bar">
-          <div className="bar-fill" style={{ width: `${ready}%` }} />
+          <div className="bar-fill" style={{ width: `${fluency}%` }} />
         </div>
         <p className="muted">
           {done.length} of {LESSONS.length} lessons read · best quiz score {quizBest}/{QUIZ.length}
         </p>
-        {next ? (
-          <button className="btn primary" onClick={() => openLesson(next.id)}>
-            Next: {next.title} <span className="btn-meta">{next.mins} min</span>
+        {nextLesson ? (
+          <button className="btn primary" onClick={() => openLesson(nextLesson.id)}>
+            Next: {nextLesson.title} <span className="btn-meta">{nextLesson.mins} min</span>
           </button>
         ) : (
           <button className="btn primary" onClick={() => go('glossary')}>
@@ -170,49 +215,9 @@ function Home({
         )}
       </section>
 
-      <section className="card max-card">
-        <div className="eyebrow">Your driver</div>
-        <div className="max-head">
-          <NumberPanel entry={max} />
-          <div>
-            <h2>Max Verstappen</h2>
-            <p className="muted">
-              Mercedes-AMG GT3 · <ClassChip id="GTDPRO" /> · Verstappen Racing
-            </p>
-          </div>
-        </div>
-        <ul className="facts">
-          <li>
-            <b>Co-drivers:</b> Jules Gounon and Daniel Juncadella, who won this class together in 2023.
-          </li>
-          <li>
-            <b>Racing against:</b> 14 other GTD Pro cars, not the prototypes. Look for the red number panel.
-          </li>
-          <li>
-            <b>First laps:</b> the Roar test, Jan 22–24.
-          </li>
-        </ul>
-        <button className="btn" onClick={() => openLesson('max')}>
-          What to expect from Max's race
-        </button>
-      </section>
-
       <section className="card">
-        <h2>Key dates</h2>
-        <ol className="timeline">
-          {KEY_DATES.map((k) => (
-            <li key={k.when + k.what} className={k.date < today ? 'past' : ''}>
-              <span className="tl-when">{k.when}</span>
-              <span className="tl-what">{k.what}</span>
-              {k.detail && <span className="tl-detail">{k.detail}</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="card">
-        <h2>The grid at a glance</h2>
-        <p className="muted">61 cars in four classes. Each class is its own race.</p>
+        <h2>The four classes</h2>
+        <p className="muted">Each class is its own race within the race. Tap for the full guide.</p>
         <div className="class-strip">
           {CLASSES.map((c) => (
             <button
@@ -221,13 +226,94 @@ function Home({
               style={{ '--c': c.color } as React.CSSProperties}
               onClick={() => go('classes')}
             >
-              <span className="ct-count">{c.rolexCount}</span>
               <span className="ct-name">{c.short}</span>
               <span className="ct-kind">{c.kind}</span>
+              <span className="ct-kind">{c.id === 'GTD' || c.id === 'LMP2' ? 'Pro-Am' : 'All-pro'}</span>
             </button>
           ))}
         </div>
       </section>
+
+      <section className="card">
+        <div className="row-between">
+          <h2>Cars you follow</h2>
+          <button className="link" onClick={() => go('grid')}>
+            {followed.length ? 'Edit' : 'Browse the grid'}
+          </button>
+        </div>
+        {followed.length === 0 ? (
+          <p className="muted">
+            Star a few cars on the Grid tab and they will show up here. Following two or three cars in one
+            class is the easiest way into a race.
+          </p>
+        ) : (
+          <ul className="followed">
+            {followed.map((e) => (
+              <li key={entryKey(e)}>
+                <NumberPanel entry={e} />
+                <div>
+                  <div className="entry-team">{e.team}</div>
+                  <div className="entry-car">
+                    {e.car} · {e.drivers.filter((d) => d !== 'TBA').join(', ') || 'Drivers TBA'}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>2027 storylines</h2>
+        <ul className="stories">
+          {STORYLINES.map((st) => (
+            <li key={st.title}>
+              <div className="story-head">
+                <span className="story-title">{st.title}</span>
+                {st.cls && <ClassChip id={st.cls} />}
+              </div>
+              <p className="muted">{st.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {showDates && (
+        <section className="card">
+          <h2>Rolex 24 key dates</h2>
+          <ol className="timeline">
+            {NEXT_EVENT_DATES.map((k) => (
+              <li key={k.when + k.what} className={k.date < today ? 'past' : ''}>
+                <span className="tl-when">{k.when}</span>
+                <span className="tl-what">{k.what}</span>
+                {k.detail && <span className="tl-detail">{k.detail}</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {upcoming.length > 0 && (
+        <section className="card">
+          <div className="row-between">
+            <h2>Coming up</h2>
+            <button className="link" onClick={() => go('season')}>
+              Full calendar
+            </button>
+          </div>
+          <ul className="upcoming">
+            {upcoming.map((r) => (
+              <li key={r.n}>
+                <span className="tl-when">{r.dates}</span>
+                <span className="tl-what">{r.name}</span>
+                <span className="tl-detail">
+                  {r.track} · {r.length}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="card subtle">
         <h3>About this data</h3>
@@ -305,7 +391,7 @@ function Learn({
       <header className="page-head">
         <h1>Learn</h1>
         <p className="muted">
-          Ten short lessons, about 25 minutes in total. Read them in order and the race will make sense.
+          Ten short lessons, about 25 minutes in total. Read them in order and IMSA will make sense.
         </p>
       </header>
       <ol className="lesson-list">
@@ -374,7 +460,7 @@ function Classes({ go }: { go: (t: Tab) => void }) {
                 {c.short} <span className="class-full">{c.name}</span>
               </h2>
             </div>
-            <span className={`num num-${c.id}`}>{c.id === 'GTDPRO' ? '03' : c.id === 'GTP' ? '7' : c.id === 'LMP2' ? '99' : '57'}</span>
+            <span className={`num num-${c.id}`}>{c.id === 'GTDPRO' ? '3' : c.id === 'GTP' ? '7' : c.id === 'LMP2' ? '99' : '57'}</span>
           </div>
           <p className="lead">{c.tagline}</p>
           <p>{c.what}</p>
@@ -392,7 +478,7 @@ function Classes({ go }: { go: (t: Tab) => void }) {
               </ul>
             </dd>
           </dl>
-          <p className="muted small">{c.rolexCount} cars entered for the Rolex 24.</p>
+          <p className="muted small">{c.rolexCount} cars entered for the season-opening Rolex 24.</p>
         </section>
       ))}
       <button className="btn" onClick={() => go('grid')}>
@@ -405,7 +491,7 @@ function Classes({ go }: { go: (t: Tab) => void }) {
 /* ---------- Grid ---------- */
 
 function Grid({ favs, setFavs }: { favs: string[]; setFavs: (v: string[]) => void }) {
-  const [cls, setCls] = useState<ClassId | 'ALL' | 'FAV'>('GTDPRO')
+  const [cls, setCls] = useState<ClassId | 'ALL' | 'FAV'>('ALL')
   const [q, setQ] = useState('')
 
   const list = useMemo(() => {
@@ -436,7 +522,8 @@ function Grid({ favs, setFavs }: { favs: string[]; setFavs: (v: string[]) => voi
       <header className="page-head">
         <h1>Grid</h1>
         <p className="muted">
-          Preliminary Rolex 24 entry list. Star the cars you want to follow.
+          Who is racing in 2027. This is the preliminary entry list for round 1, the Rolex 24, which
+          includes one-off entries alongside the full-season cars. Star the cars you want to follow.
         </p>
       </header>
 
@@ -483,7 +570,7 @@ function Grid({ favs, setFavs }: { favs: string[]; setFavs: (v: string[]) => voi
           const k = entryKey(e)
           const fav = favs.includes(k)
           return (
-            <li key={k} className={`entry ${e.num === '03' ? 'is-max' : ''}`}>
+            <li key={k} className="entry">
               <NumberPanel entry={e} />
               <div className="entry-body">
                 <div className="entry-team">{e.team}</div>
@@ -492,7 +579,7 @@ function Grid({ favs, setFavs }: { favs: string[]; setFavs: (v: string[]) => voi
                 </div>
                 <div className="entry-drivers">
                   {e.drivers.map((d) => (
-                    <span key={d} className={d === 'TBA' ? 'tba' : d === 'Max Verstappen' ? 'hl' : ''}>
+                    <span key={d} className={d === 'TBA' ? 'tba' : ''}>
                       {d}
                     </span>
                   ))}
@@ -599,7 +686,7 @@ function Quiz({ best, setBest }: { best: number; setBest: (n: number) => void })
         </h2>
         <p className="muted">
           {score === QUIZ.length
-            ? 'Perfect. You are ready for Daytona.'
+            ? 'Perfect. You speak IMSA.'
             : score >= QUIZ.length * 0.7
               ? 'Solid. A quick skim of the lessons you missed and you are set.'
               : 'Worth another pass through the lessons.'}
@@ -700,7 +787,7 @@ function Glossary({ best, setBest }: { best: number; setBest: (n: number) => voi
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [done, setDone] = useStored<string[]>('pw.lessons', [])
-  const [favs, setFavs] = useStored<string[]>('pw.favs', ['GTDPRO-03-Verstappen Racing (run by Lone Star Racing)'])
+  const [favs, setFavs] = useStored<string[]>('pw.favs', [])
   const [best, setBest] = useStored<number>('pw.quizBest', 0)
   const [openLesson, setOpenLesson] = useState<string | null>(null)
 
@@ -735,7 +822,7 @@ export default function App() {
         </nav>
       </header>
       <main>
-        {tab === 'home' && <Home done={done} quizBest={best} go={go} openLesson={goLesson} />}
+        {tab === 'home' && <Home done={done} quizBest={best} favs={favs} go={go} openLesson={goLesson} />}
         {tab === 'learn' && <Learn done={done} setDone={setDone} open={openLesson} setOpen={setOpenLesson} />}
         {tab === 'classes' && <Classes go={go} />}
         {tab === 'grid' && <Grid favs={favs} setFavs={setFavs} />}

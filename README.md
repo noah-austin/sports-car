@@ -1,15 +1,15 @@
 # Pit Wall
 
-A personal IMSA companion app: learn how the series works, keep track of who
-is racing, and follow the season. Built to be Rolex 24-ready by January 30,
-2027.
+A personal IMSA companion app for the WeatherTech SportsCar Championship:
+learn how the series works, keep track of who is racing, and follow the
+season round by round.
 
 ## What's in it
 
-- **Home** – live countdown to the green flag, a "Rolex ready" progress score, key dates
-- **Learn** – ten short lessons (classes, spotting cars, driver ratings, BoP, cautions, points, how to watch, what to expect from the #03)
+- **Home** – countdown to the next race, your learning progress, cars you follow, season storylines
+- **Learn** – ten short lessons (classes, spotting cars, driver ratings, BoP, sprint vs endurance, cautions, points, how to watch, who's who)
 - **Classes** – GTP, LMP2, GTD Pro and GTD side by side
-- **Grid** – the Rolex 24 entry list, filterable by class, searchable, with starred cars
+- **Grid** – the entry list, filterable by class, searchable, with starred cars
 - **Season** – all 11 rounds, which classes race where, Endurance Cup rounds
 - **Glossary** – jargon translated, plus a quiz
 

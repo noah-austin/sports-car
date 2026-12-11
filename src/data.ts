@@ -1,15 +1,11 @@
 // All content lives here so it is easy to update as IMSA publishes new info.
-// Facts were gathered 2026-12-11 from the preliminary Rolex 24 entry list
-// coverage and IMSA's 2027 schedule announcement. Entry lists change right
-// up to race week — see DATA_NOTES for what is known to be incomplete.
+// Facts were gathered 2026-12-11 from IMSA's 2027 schedule announcement and
+// coverage of the preliminary entry list for the season opener. Entry lists
+// change right up to race week — see DATA_NOTES for what is incomplete.
 
 export type ClassId = 'GTP' | 'LMP2' | 'GTDPRO' | 'GTD'
 
 export const DATA_AS_OF = 'Dec 11, 2026'
-
-// Green flag: Saturday Jan 30, 2027, 1:40 pm ET (UTC-5)
-export const GREEN_FLAG = new Date('2027-01-30T13:40:00-05:00')
-export const CHECKERED_FLAG = new Date('2027-01-31T13:40:00-05:00')
 
 export interface ClassInfo {
   id: ClassId
@@ -61,7 +57,7 @@ export const CLASSES: ClassInfo[] = [
     short: 'GTD Pro',
     color: '#ef4444',
     kind: 'GT',
-    tagline: "Max Verstappen's class. Factory-level GT racing.",
+    tagline: 'Factory-level GT racing with all-pro lineups.',
     what: 'GT3 cars — race versions of road cars you recognise — with all-professional driver lineups. Manufacturers care a lot about winning here.',
     cars: 'Mercedes-AMG GT3, Corvette Z06 GT3.R, Ford Mustang GT3, Porsche 911 GT3 R, Ferrari 296 GT3, BMW M4 GT3, Lamborghini Temerario GT3, Toyota GR GT3 and more.',
     drivers: 'No rating restrictions: usually all Platinum/Gold pros and factory drivers.',
@@ -96,7 +92,7 @@ export interface Entry {
   note?: string
 }
 
-// Preliminary 2027 Rolex 24 entry list (61 cars: 9 GTP, 14 LMP2, 15 GTD Pro, 23 GTD).
+// Preliminary entry list for round 1, the 2027 Rolex 24 (61 cars: 9 GTP, 14 LMP2, 15 GTD Pro, 23 GTD).
 // Only entries confirmed in coverage are listed; "TBA" = seat not announced.
 export const ENTRIES: Entry[] = [
   // GTP
@@ -127,7 +123,7 @@ export const ENTRIES: Entry[] = [
   { num: '99', cls: 'LMP2', team: 'AO Racing', car: 'ORECA 07-Gibson', drivers: ['Connor Zilisch', 'TBA'], note: 'NASCAR Cup driver Zilisch won LMP2 here in 2024' },
 
   // GTD Pro
-  { num: '03', cls: 'GTDPRO', team: 'Verstappen Racing (run by Lone Star Racing)', car: 'Mercedes-AMG GT3', drivers: ['Max Verstappen', 'Jules Gounon', 'Daniel Juncadella'], note: "Max's Rolex 24 debut. Gounon and Juncadella won this class in a Mercedes in 2023" },
+  { num: '03', cls: 'GTDPRO', team: 'Verstappen Racing (run by Lone Star Racing)', car: 'Mercedes-AMG GT3', drivers: ['Max Verstappen', 'Jules Gounon', 'Daniel Juncadella'], note: 'One-off entry: four-time F1 champion Verstappen makes his Rolex 24 debut' },
   { num: '3', cls: 'GTDPRO', team: 'Corvette Racing by Pratt Miller', car: 'Corvette Z06 GT3.R', drivers: ['Antonio García', 'Alexander Sims', 'Charlie Eastwood'] },
   { num: '4', cls: 'GTDPRO', team: 'Corvette Racing by Pratt Miller', car: 'Corvette Z06 GT3.R', drivers: ['Tommy Milner', 'Nicky Catsburg', 'Nico Varrone'] },
   { num: '14', cls: 'GTDPRO', team: 'Gazoo Racing with Vasser Sullivan', car: 'Toyota GR GT3', drivers: ['Jack Hawksworth', 'Ben Barnicoat', 'Kyle Kirkwood'], note: 'IndyCar race-winner Kirkwood' },
@@ -145,7 +141,7 @@ export const ENTRIES: Entry[] = [
   // GTD
   { num: '27', cls: 'GTD', team: 'Heart of Racing Team', car: 'Aston Martin Vantage GT3 Evo', drivers: ['TBA'] },
   { num: '44', cls: 'GTD', team: 'Magnus Racing', car: 'Aston Martin Vantage GT3 Evo', drivers: ['John Potter', 'Spencer Pumpelly', 'Mario Farnbacher', 'Harry Tincknell'] },
-  { num: '57', cls: 'GTD', team: 'Winward Racing', car: 'Mercedes-AMG GT3', drivers: ['Russell Ward', 'Philip Ellis', 'TBA'], note: 'Ward & Ellis have won three straight GTD titles. Winward ran Max at the Nürburgring 24' },
+  { num: '57', cls: 'GTD', team: 'Winward Racing', car: 'Mercedes-AMG GT3', drivers: ['Russell Ward', 'Philip Ellis', 'TBA'], note: 'Ward & Ellis have won three straight GTD titles' },
   { num: '96', cls: 'GTD', team: 'Turner Motorsport', car: 'BMW M4 GT3 EVO', drivers: ['Jake Walker', 'Robby Foley', 'Jens Klingmann', 'TBA'] },
   { num: '120', cls: 'GTD', team: 'Wright Motorsports', car: 'Porsche 911 GT3 R', drivers: ['TBA'], note: 'Car number reported as 120 or 72' },
   { num: '—', cls: 'GTD', team: 'RLL Team McLaren', car: 'McLaren 720S GT3 EVO', drivers: ['TBA'], note: 'Moved down from GTD Pro; the only McLaren' },
@@ -164,13 +160,15 @@ export interface Round {
   length: string
   classes: ClassId[]
   endurance: boolean
+  start?: string // green flag, ISO with offset, when published
+  end?: string
   note?: string
 }
 
 const ALL: ClassId[] = ['GTP', 'LMP2', 'GTDPRO', 'GTD']
 
 export const ROUNDS: Round[] = [
-  { n: 1, name: 'Rolex 24 At Daytona', track: 'Daytona International Speedway', where: 'Daytona Beach, FL', date: '2027-01-30', dates: 'Jan 28–31', length: '24 hours', classes: ALL, endurance: true, note: '65th running. Green flag Sat 1:40 pm ET.' },
+  { n: 1, name: 'Rolex 24 At Daytona', track: 'Daytona International Speedway', where: 'Daytona Beach, FL', date: '2027-01-30', dates: 'Jan 28–31', length: '24 hours', classes: ALL, endurance: true, start: '2027-01-30T13:40:00-05:00', end: '2027-01-31T13:40:00-05:00', note: '65th running. Green flag Sat 1:40 pm ET.' },
   { n: 2, name: 'Mobil 1 Twelve Hours of Sebring', track: 'Sebring International Raceway', where: 'Sebring, FL', date: '2027-03-20', dates: 'Mar 17–20', length: '12 hours', classes: ALL, endurance: true, note: '75th running. Famously bumpy old airfield.' },
   { n: 3, name: 'Acura Grand Prix of Long Beach', track: 'Long Beach street circuit', where: 'Long Beach, CA', date: '2027-04-17', dates: 'Apr 16–17', length: '100 minutes', classes: ['GTP', 'GTD'], endurance: false, note: 'Shortest race of the year, on city streets.' },
   { n: 4, name: 'Monterey SportsCar Championship', track: 'WeatherTech Raceway Laguna Seca', where: 'Monterey, CA', date: '2027-05-02', dates: 'Apr 30–May 2', length: '2 h 40 min', classes: ['GTP', 'GTDPRO', 'GTD'], endurance: false, note: 'Home of the Corkscrew.' },
@@ -190,12 +188,30 @@ export interface KeyDate {
   detail?: string
 }
 
-export const KEY_DATES: KeyDate[] = [
-  { when: 'Jan 22–24', date: '2027-01-24', what: 'Roar Before the Rolex 24', detail: "Three days of official testing at Daytona. Max's first laps in the #03 here." },
-  { when: 'Thu Jan 28', date: '2027-01-28', what: 'Practice and qualifying begin', detail: 'Race-week practice sessions and qualifying run Thursday and Friday. Session times not yet published.' },
+// Session schedule for the next event. Replace as each race weekend approaches.
+export const NEXT_EVENT_DATES: KeyDate[] = [
+  { when: 'Jan 22–24', date: '2027-01-24', what: 'Roar Before the Rolex 24', detail: 'Three days of official testing at Daytona. First real look at who is quick.' },
+  { when: 'Thu Jan 28', date: '2027-01-28', what: 'Practice and qualifying begin', detail: 'Race-week sessions run Thursday and Friday. Session times not yet published.' },
   { when: 'Sat Jan 30 · 1:00 pm ET', date: '2027-01-30', what: 'Pre-race show', detail: 'NBC and Peacock.' },
   { when: 'Sat Jan 30 · 1:40 pm ET', date: '2027-01-30', what: 'Green flag', detail: '61 cars, four classes, 24 hours.' },
   { when: 'Sun Jan 31 · 1:40 pm ET', date: '2027-01-31', what: 'Checkered flag', detail: 'Class winners each get a Rolex Daytona watch.' },
+]
+
+export interface Storyline {
+  title: string
+  cls?: ClassId
+  text: string
+}
+
+export const STORYLINES: Storyline[] = [
+  { title: 'Acura is gone from GTP', cls: 'GTP', text: 'Acura left the top class after 2026, taking Meyer Shank Racing with it. GTP is now Porsche, Cadillac, BMW and Aston Martin, with nine cars at Daytona.' },
+  { title: 'Can anyone stop Porsche Penske at Daytona?', cls: 'GTP', text: 'Felipe Nasr is going for a record fourth straight overall Rolex 24 win, and Porsche won the 2026 finale at Petit Le Mans.' },
+  { title: 'Cadillac defends the title', cls: 'GTP', text: 'Jack Aitken won the 2026 GTP drivers\' championship in the #31 Whelen Cadillac. Wayne Taylor Racing is chasing its first overall Daytona win since 2021.' },
+  { title: 'A record-equalling GTD Pro field', cls: 'GTDPRO', text: 'Fifteen cars at Daytona, with Corvette, Ford, Porsche, BMW, Ferrari, Lamborghini, Mercedes-AMG and Toyota all represented. Reigning champions De Phillippi and Verhagen return in the #46 BMW.' },
+  { title: 'New GT3 machinery', cls: 'GTDPRO', text: 'The Toyota GR GT3 (Vasser Sullivan) and Lamborghini Temerario GT3 (TR3 Racing) are on the entry list in place of the Lexus RC F and Huracán.' },
+  { title: 'Big names at the opener', text: 'Max Verstappen makes his Rolex 24 debut in a GTD Pro Mercedes. Also entered: Kevin Magnussen (BMW GTP), Marcus Ericsson (Lamborghini), Kyle Kirkwood (Toyota), Connor Zilisch (LMP2) and Sébastien Bourdais (JDC-Miller Porsche).' },
+  { title: 'Winward going for four in a row', cls: 'GTD', text: 'Russell Ward and Philip Ellis have won three straight GTD titles in the #57 Mercedes-AMG.' },
+  { title: 'Less testing for everyone', text: 'IMSA cut private testing sharply for 2027, especially in GTP and GTD Pro. Expect the official tests and early races to matter more.' },
 ]
 
 export interface Lesson {
@@ -210,17 +226,17 @@ export interface Lesson {
 export const LESSONS: Lesson[] = [
   {
     id: 'big-picture',
-    title: 'Four races on one track',
+    title: 'Several races on one track',
     mins: 2,
     summary: 'The one idea that makes IMSA click.',
     body: [
       { p: 'The thing that makes IMSA confusing is also the whole point: several different kinds of car race on the same track at the same time, but each only competes against its own kind. These groups are called classes.' },
-      { p: 'So the Rolex 24 is really four races happening at once. There is an overall winner (the first car across the line, always a GTP car) and a winner in each class. A class win at Daytona is a huge deal in its own right — every class winner gets the Rolex watch.' },
-      { p: 'Because the fast prototypes are constantly lapping the slower GT cars, traffic is a core skill. A prototype driver loses or gains seconds depending on where they catch GT cars; a GT driver has to race their rivals while being overtaken every few minutes.' },
+      { p: 'So an IMSA race is really up to four races happening at once. There is an overall winner (the first car across the line, normally a GTP car) and a winner in each class. A class win is a real win: it has its own podium, trophy and championship points.' },
+      { p: 'Because the fast prototypes are constantly lapping the slower GT cars, traffic is a core skill. A prototype driver gains or loses seconds depending on where they catch GT cars; a GT driver has to race their rivals while being overtaken every few minutes.' },
       { h: 'How to watch it' },
-      { p: "Don't try to follow all 61 cars. Pick a class (for this race: GTD Pro, because Max is in it), learn the handful of cars in it, and treat everything else as moving scenery. Then add a second class once that feels comfortable." },
+      { p: "Don't try to follow every car. Pick one class, learn the handful of cars in it, and treat everything else as moving scenery. Add a second class once that feels comfortable. Starring cars on the Grid tab is a good way to choose who to follow." },
     ],
-    takeaway: 'One track, four separate races. Follow one class at a time.',
+    takeaway: 'One track, several separate races. Follow one class at a time.',
   },
   {
     id: 'classes',
@@ -236,10 +252,11 @@ export const LESSONS: Lesson[] = [
       ] },
       { h: 'GT cars — based on road cars' },
       { list: [
-        "GTD Pro: GT3 cars with all-professional lineups. Max's class.",
+        'GTD Pro: GT3 cars with all-professional lineups.',
         'GTD: the exact same GT3 cars, but lineups must include amateur-rated drivers.',
       ] },
       { p: 'The cars in GTD Pro and GTD are the same and lap at nearly the same pace, so they are often fighting each other on track even though they score separately.' },
+      { p: 'Not every class goes to every race. The Season tab shows who races where.' },
     ],
     takeaway: 'Two prototype classes, two GT classes. In each pair, one is all-pro and one mixes pros with amateurs.',
   },
@@ -257,15 +274,15 @@ export const LESSONS: Lesson[] = [
       { h: 'Shape' },
       { p: 'Prototypes are low, wide, closed-cockpit cars with a fin down the back. GT cars look like a Porsche 911, Corvette or Mustang with a wing.' },
     ],
-    takeaway: 'Black, blue, red, green = GTP, LMP2, GTD Pro, GTD. Max has a red panel.',
+    takeaway: 'Black, blue, red, green = GTP, LMP2, GTD Pro, GTD.',
   },
   {
     id: 'drivers',
     title: 'Drivers, ratings and sharing a car',
     mins: 3,
-    summary: 'Why there are three or four names on every car.',
+    summary: 'Why there are several names on every car.',
     body: [
-      { p: "Nobody drives 24 hours alone. Each car is shared by three or four drivers who rotate through the race. Max will share the #03 with Jules Gounon and Daniel Juncadella." },
+      { p: 'IMSA cars are shared. In the shorter races two drivers split the car; in the long endurance races a third and sometimes fourth driver is added. That is why the same car has a different lineup at Daytona than at Long Beach.' },
       { h: 'Driver ratings' },
       { p: 'The FIA rates every driver by career record: Platinum and Gold are professionals; Silver and Bronze are amateurs or young up-and-comers. Classes use these ratings to shape lineups:' },
       { list: [
@@ -275,7 +292,7 @@ export const LESSONS: Lesson[] = [
       ] },
       { h: 'Drive time' },
       { p: 'Rules stop a team from just leaving its fastest driver in. Each driver must complete a minimum amount of driving to score points, and nobody may drive more than a set maximum in any rolling window. In the pro-am classes, when the team chooses to run its amateur is a big part of the strategy.' },
-      { p: 'A typical turn at the wheel is one to three "stints" (a stint is one tank of fuel, roughly 45–60 minutes), then a driver swap during a pit stop.' },
+      { p: 'A "stint" is one run between pit stops — roughly a tank of fuel, 45–60 minutes. Drivers typically do one to three stints before handing over.' },
     ],
     takeaway: 'Cars are shared. Ratings (Platinum → Bronze) decide who can drive in which class.',
   },
@@ -287,30 +304,31 @@ export const LESSONS: Lesson[] = [
     body: [
       { p: 'A front-engined V8 Mustang and a mid-engined turbo Ferrari are very different cars. To make them race fairly, IMSA adjusts each model\'s weight, power and fuel capacity. This is Balance of Performance, or BoP.' },
       { p: 'It applies to GTP and to the GT classes (LMP2 cars are identical, so it is not needed). IMSA sets the BoP before each event and can adjust it between races.' },
-      { p: 'You will hear BoP mentioned constantly — usually by a team that thinks theirs is unfair. It also creates "sandbagging" suspicion: teams are accused of hiding their true pace in testing (like at the Roar) so they don\'t get slowed down before the race.' },
+      { p: 'You will hear BoP mentioned constantly — usually by a team that thinks theirs is unfair. It also creates "sandbagging" suspicion: teams are accused of hiding their true pace in testing so they don\'t get slowed down before the race.' },
     ],
     takeaway: 'BoP = IMSA tuning weight and power so different cars are evenly matched. Expect complaints.',
   },
   {
     id: 'race-flow',
-    title: 'How a 24-hour race unfolds',
+    title: 'Sprint races and endurance races',
     mins: 3,
-    summary: 'What actually matters hour by hour.',
+    summary: 'A 100-minute race and a 24-hour race are different sports.',
     body: [
-      { p: 'A 24-hour race is not won in the first 20 hours, but it is very often lost there. The standard approach, and exactly the advice Gounon gave Max: keep the car clean, stay on the lead lap, and be in position to fight in the final two hours.' },
-      { h: 'The rhythm' },
+      { p: 'IMSA races range from 100 minutes to 24 hours, and the length changes how they are raced.' },
+      { h: 'Sprints (100 minutes to 2 h 40 min)' },
+      { p: 'Two drivers, one or two pit stops, and track position is everything. Qualifying matters, the single driver change is a key moment, and one badly timed caution can decide the result. Long Beach, Detroit, Laguna Seca, Mosport, VIR and Indianapolis are sprints.' },
+      { h: 'Endurance races (6 to 24 hours)' },
+      { p: 'These are rarely won early but are often lost early. The standard approach is to keep the car clean, stay on the lead lap, and be in position to fight in the last hour or two, when it turns into a sprint among whoever is left.' },
       { list: [
-        'Start (Sat afternoon): settle in. Nobody takes big risks.',
-        'Sunset into night: around 13 hours of darkness in January. Cold track, cold tyres, tired drivers — most of the mistakes happen here.',
-        'Sunrise: the survivors regroup. Teams count who is still on the lead lap.',
-        'Final 2–3 hours: effectively a sprint race among whoever is left.',
+        'Daytona (24h): about 13 hours of darkness in January. Most mistakes happen at night.',
+        'Sebring (12h): brutally bumpy; it breaks cars. Finishes in the dark.',
+        'Watkins Glen and Road America (6h): fast, flowing circuits.',
+        'Petit Le Mans (10h): the finale at Road Atlanta, narrow and busy, ending at night.',
       ] },
       { h: 'Pit stops' },
-      { p: 'Cars stop every 45–60 minutes for fuel, and take new tyres and a new driver as needed. Teams often "double-stint" tyres to save time. Over 24 hours a car makes 25–30+ stops, so pit crew speed adds up to real track position.' },
-      { h: 'The track' },
-      { p: 'Daytona\'s 3.56-mile road course uses most of the NASCAR oval\'s high banking plus a twisty infield section and a chicane on the back straight (the "Le Mans Chicane", still widely called the Bus Stop). The long flat-out banked sections reward top speed and make slipstreaming powerful.' },
+      { p: 'Cars stop roughly every 45–60 minutes for fuel, and take tyres and a new driver as needed. Teams often "double-stint" tyres to save time. Over a long race, pit crew speed adds up to real track position.' },
     ],
-    takeaway: 'Survive the night, stay on the lead lap, race hard at the end.',
+    takeaway: 'Sprints are about track position. Endurance races are about surviving, then sprinting at the end.',
   },
   {
     id: 'cautions',
@@ -319,9 +337,9 @@ export const LESSONS: Lesson[] = [
     summary: 'Why the gaps keep resetting.',
     body: [
       { p: 'When there is a crash or a stopped car, IMSA calls a full course yellow: a safety car comes out, everyone slows and bunches up behind it. This erases the gaps — a one-minute lead becomes nothing.' },
-      { p: 'That is why endurance racing stays close. Over 24 hours there are usually well over a dozen cautions, so the real aim is simply to be on the lead lap of your class when the last one comes.' },
+      { p: 'That is why IMSA racing stays close. In a long race the real aim is simply to be on the lead lap of your class when the last caution comes.' },
       { h: 'Wave-by (pass-around)' },
-      { p: 'During a yellow, cars that are trapped a lap down because of where the safety car picked up the field can be waved around to get their lap back. This is how a car that had a bad night can be back in contention by morning.' },
+      { p: 'During a yellow, cars that are trapped a lap down because of where the safety car picked up the field can be waved around to get their lap back. This is how a car that had a bad first half can be back in contention by the end.' },
       { h: 'Pit strategy under yellow' },
       { p: 'Pitting under yellow costs far less time than pitting at racing speed, so a caution at the right moment is a gift and at the wrong moment (just after you stopped) is a penalty. A lot of what looks like luck is teams gambling on when the next yellow will fall.' },
       { h: 'Penalties' },
@@ -333,16 +351,16 @@ export const LESSONS: Lesson[] = [
     id: 'points',
     title: 'Championships and the Endurance Cup',
     mins: 2,
-    summary: 'What the Rolex 24 counts toward.',
+    summary: 'What everyone is actually racing for.',
     body: [
-      { p: 'The Rolex 24 is round 1 of the 11-race IMSA WeatherTech SportsCar Championship. Each class has its own drivers\', teams\' and manufacturers\' titles. Not every class races at every round.' },
-      { p: 'Points are big numbers: 350 for a class win, 320 for second, 300 for third and so on down, plus smaller points for qualifying.' },
+      { p: 'The IMSA WeatherTech SportsCar Championship runs 11 rounds from January to October. Each class has its own drivers\', teams\' and manufacturers\' titles.' },
+      { p: 'Points are big numbers: 350 for a class win, 320 for second, 300 for third and so on down, plus smaller points for qualifying. Because not every class races at every round, each class has a different number of scoring races.' },
       { h: 'Michelin Endurance Cup' },
-      { p: 'The five long races — Daytona (24h), Sebring (12h), Watkins Glen (6h), Road America (6h) and Petit Le Mans (10h) — also form a championship within the championship. Points are handed out at set intervals during each race, not just at the end. At Daytona that is at 6, 12, 18 and 24 hours, which is why you will see cars racing hard for position at seemingly random points in the night.' },
-      { h: 'One-off entries' },
-      { p: "Many teams and drivers only do Daytona or only the endurance races. Max's entry is a one-off for the Rolex 24: he is there for the watch, not the championship." },
+      { p: 'The five long races — Daytona (24h), Sebring (12h), Watkins Glen (6h), Road America (6h) and Petit Le Mans (10h) — also form a championship within the championship. Points are handed out at set intervals during each race, not just at the end (at Daytona: 6, 12, 18 and 24 hours). That is why you see cars racing hard for position at seemingly random moments.' },
+      { h: 'Full-season and one-off entries' },
+      { p: 'Some cars run every round; others only do the endurance races or a single event. The big races, Daytona above all, attract guest drivers from F1, IndyCar and NASCAR, so the grid there is larger than at a typical round.' },
     ],
-    takeaway: 'Round 1 of 11, and the first of five Endurance Cup races with points awarded mid-race.',
+    takeaway: 'Eleven rounds, separate titles per class, plus an Endurance Cup across the five long races.',
   },
   {
     id: 'watch',
@@ -352,49 +370,47 @@ export const LESSONS: Lesson[] = [
     body: [
       { h: 'In the US' },
       { list: [
-        'Peacock streams every session and the entire race flag to flag.',
-        'NBC carries a live pre-race show at 1:00 pm ET Saturday and 5½ hours of the race on broadcast TV, in windows.',
+        'Peacock streams every race flag to flag, plus qualifying.',
+        'NBC and its channels carry selected races or portions of them on TV. For the Rolex 24 that is a pre-race show and 5½ hours of the race on NBC.',
       ] },
       { h: 'Outside the US' },
       { p: "Most international viewers can watch live on IMSA's official YouTube channel and IMSA.tv." },
       { h: 'Second screen' },
       { list: [
-        'IMSA live timing (imsa.com/scoring) shows every car\'s position, gap, last lap and who is driving. Filter it to GTD Pro to follow Max.',
-        'IMSA Radio is free commentary that runs all 24 hours and is excellent at explaining what is going on.',
-        'In-car cameras stream on IMSA\'s platforms; high-profile cars usually get one.',
+        'IMSA live timing (imsa.com/scoring) shows every car\'s position, gap, last lap and who is driving. Filter it to one class.',
+        'IMSA Radio is free commentary for every session and is excellent at explaining what is going on.',
+        'In-car cameras stream on IMSA\'s platforms during races.',
       ] },
-      { h: 'A realistic viewing plan' },
-      { p: 'Watch the start and first two hours, check in at sunset and before bed, then be back for the final three hours on Sunday from about 10:30 am ET. That is where the race is decided.' },
+      { h: 'Watching a long race' },
+      { p: 'Nobody watches all of a 12 or 24-hour race. Watch the start, check in every few hours, and be back for the final two or three hours. That is where it is decided.' },
     ],
-    takeaway: 'Peacock for all of it, NBC for the highlights windows, live timing on your phone.',
+    takeaway: 'Peacock for all of it, live timing on your phone, IMSA Radio for context.',
   },
   {
-    id: 'max',
-    title: "Max's race: what to expect",
+    id: 'who',
+    title: "Who's who in 2027",
     mins: 3,
-    summary: 'The #03 Mercedes, the class, and realistic expectations.',
+    summary: 'The manufacturers, teams and names worth knowing.',
     body: [
-      { p: 'Max Verstappen makes his Rolex 24 debut in the #03 Verstappen Racing Mercedes-AMG GT3 in GTD Pro, sharing with Jules Gounon and Daniel Juncadella. The car is run by Texas-based Lone Star Racing, whose best Rolex 24 finish so far is sixth.' },
-      { h: 'He is not racing for the overall win' },
-      { p: 'This is the most common confusion. A GT3 car is roughly 10 seconds a lap slower than a GTP prototype, so the #03 will finish many laps behind the overall winner regardless. Max is racing the other 14 GTD Pro cars. A class win is the goal, and it comes with the same Rolex watch.' },
-      { h: 'Why he could do well' },
+      { h: 'GTP' },
       { list: [
-        'He has real GT3 experience, including the Nürburgring 24 Hours in a Mercedes-AMG GT3.',
-        'Gounon and Juncadella are two of the best GT3 drivers in the world and won this class at Daytona in 2023 in a Mercedes.',
-        'He has won the virtual Daytona 24 in sim racing and knows the circuit layout thoroughly.',
+        'Porsche 963 — Porsche Penske Motorsport (#6, #7), the benchmark team, plus privateer JDC-Miller (#5).',
+        'Cadillac V-Series.R — Whelen/Action Express (#31, the reigning champions) and Wayne Taylor Racing (#10 and a second car).',
+        'BMW M Hybrid V8 — BMW M Team WRT (#24, #25).',
+        'Aston Martin Valkyrie — THOR Team (#23). The one with the V12 you can hear from the car park.',
       ] },
-      { h: 'Why it is hard' },
+      { h: 'LMP2' },
+      { p: 'Same car for all, so learn the teams: CrowdStrike Racing by APR (reigning champions), United Autosports, AO Racing, Tower, Era, TDS, Inter Europol.' },
+      { h: 'GTD Pro and GTD' },
       { list: [
-        'GTD Pro is the deepest it has ever been: 15 cars, with factory Corvette, Ford, Porsche, BMW, Ferrari, Lamborghini and Toyota efforts.',
-        'It is a new team operation; in his own words, "we will need to grow into the race".',
-        'He is skipping the December test, so the Roar (Jan 22–24) is his first time in the car at Daytona.',
-        'Managing prototype traffic at night on the banking is a different skill from anything in F1.',
-        'BoP: the Mercedes is only as quick as IMSA allows it to be that week.',
+        'Corvette Racing by Pratt Miller (#3, #4) and Ford Racing (#64, #65): the American factory rivalry.',
+        'BMW (#46, reigning GTD Pro champions), Porsche (AO Racing\'s "Rexy" #77, Manthey #911), Ferrari (AF Corse, Triarsi), Mercedes-AMG, Lamborghini, Toyota, Aston Martin, McLaren.',
+        'In GTD, Winward Racing\'s #57 Mercedes has won three titles in a row.',
       ] },
-      { h: 'How to follow him' },
-      { p: 'Look for the red number panel with 03. On live timing, filter to GTD Pro. He will probably drive around 7–9 of the 24 hours across several stints; teams tend to put their headline driver in for the start or the finish.' },
+      { h: 'Guest stars' },
+      { p: 'The endurance races pull in drivers from other series. At the 2027 Rolex 24 that includes Max Verstappen (GTD Pro Mercedes), Kevin Magnussen, Marcus Ericsson, Kyle Kirkwood and Connor Zilisch.' },
     ],
-    takeaway: '#03, red panel, GTD Pro. Judge him against the other 14 GTD Pro cars, not the prototypes.',
+    takeaway: 'Four GTP manufacturers, one LMP2 car, and nearly every sports car brand in GT.',
   },
 ]
 
@@ -434,22 +450,22 @@ export interface Question {
 }
 
 export const QUIZ: Question[] = [
-  { q: 'Which class is Max Verstappen racing in?', options: ['GTP', 'LMP2', 'GTD Pro', 'GTD'], answer: 2, why: 'The #03 Mercedes-AMG GT3 is a GTD Pro entry: GT3 cars with all-pro lineups.' },
+  { q: 'Which class fights for the overall win?', options: ['GTP', 'LMP2', 'GTD Pro', 'Any of them'], answer: 0, why: 'GTP cars are the fastest; the overall winner normally comes from this class.' },
   { q: 'What colour is a GTD Pro number panel?', options: ['Black', 'Blue', 'Red', 'Green'], answer: 2, why: 'Black = GTP, blue = LMP2, red = GTD Pro, green = GTD.' },
-  { q: 'Can Max win the race overall in his Mercedes?', options: ['Yes, if the strategy works', 'No — only a class win is realistic', 'Only if it rains'], answer: 1, why: 'GT3 cars are far slower than GTP prototypes. He is racing the other GTD Pro cars for the class win.' },
   { q: 'What is the difference between GTD Pro and GTD?', options: ['GTD Pro cars have more power', 'The driver lineups — the cars are the same', 'GTD cars are older models', 'GTD Pro uses different tyres'], answer: 1, why: 'Both use identical GT3 cars. GTD requires amateur-rated drivers in the lineup; GTD Pro does not.' },
-  { q: 'Which class fights for the overall win?', options: ['GTP', 'LMP2', 'GTD Pro', 'Any of them'], answer: 0, why: 'GTP cars are the fastest; the overall winner comes from this class.' },
   { q: 'Every LMP2 car is…', options: ['A hybrid', 'The same ORECA chassis and Gibson engine', 'Built by a different manufacturer', 'A GT3 car'], answer: 1, why: 'LMP2 is a spec class, so teams and drivers make the difference.' },
   { q: 'What does BoP do?', options: ['Penalises the race winner', 'Sets the starting grid', 'Equalises different car models using weight and power', 'Limits pit stops'], answer: 2, why: 'Balance of Performance is how a Mustang, a 911 and a Ferrari can race closely.' },
   { q: 'Why does a full course yellow matter so much?', options: ['It ends the race', 'It bunches the field and erases gaps', 'It gives bonus points', 'Cars must change drivers'], answer: 1, why: 'Everyone closes up behind the safety car, so a big lead disappears.' },
-  { q: 'Who are Max\'s co-drivers?', options: ['Felipe Nasr and Julien Andlauer', 'Jules Gounon and Daniel Juncadella', 'Antonio García and Alexander Sims', 'Jack Aitken and Earl Bamber'], answer: 1, why: 'Gounon and Juncadella won GTD Pro at Daytona in 2023 in a Mercedes.' },
-  { q: 'When are Michelin Endurance Cup points awarded at Daytona?', options: ['Only at the finish', 'Every hour', 'At 6, 12, 18 and 24 hours', 'At sunrise'], answer: 2, why: 'That is why you see hard racing at odd moments in the night.' },
+  { q: 'Which of these is NOT a Michelin Endurance Cup race?', options: ['Sebring', 'Long Beach', 'Watkins Glen', 'Petit Le Mans'], answer: 1, why: 'Long Beach is a 100-minute sprint. The Cup is Daytona, Sebring, Watkins Glen, Road America and Petit Le Mans.' },
+  { q: 'When can a GTD Pro car win a race overall?', options: ['Never', 'When it rains', 'At rounds with no prototypes, like VIR', 'At Daytona'], answer: 2, why: 'VIR is GT-only, so the first car home is a GTD Pro or GTD car.' },
   { q: 'Which GTP car is NOT a hybrid?', options: ['Porsche 963', 'Cadillac V-Series.R', 'BMW M Hybrid V8', 'Aston Martin Valkyrie'], answer: 3, why: 'The Valkyrie is an LMH car with a naturally aspirated V12 and no hybrid system.' },
   { q: 'What is a "stint"?', options: ['A penalty', 'One run between pit stops', 'A qualifying lap', 'A driver rating'], answer: 1, why: 'Roughly one tank of fuel, about 45–60 minutes.' },
+  { q: 'Which class must include a Bronze-rated driver?', options: ['GTP', 'LMP2', 'GTD Pro', 'None'], answer: 1, why: 'LMP2 is pro-am. GTD also requires amateur-rated (Bronze or Silver) drivers.' },
+  { q: 'How many rounds are in the 2027 season?', options: ['8', '11', '16', '24'], answer: 1, why: 'Eleven, from Daytona in January to Petit Le Mans in October.' },
 ]
 
 export const DATA_NOTES = [
-  'The entry list is preliminary and partial: 61 cars are entered, but only entries I could confirm from coverage are listed. Several GTD cars and one GTD Pro car are missing, and many seats are still TBA.',
+  'The entry list is for the season-opening Rolex 24, and is preliminary and partial: 61 cars are entered, but only entries I could confirm from coverage are listed. Several GTD cars and one GTD Pro car are missing, and many seats are still TBA.',
   'Race-week practice and qualifying times had not been published when this was compiled.',
   'The Road America date may have moved from Aug 1 to Aug 8.',
   'Drive-time limits and some procedural rules are described in general terms; IMSA publishes the exact numbers in the event regulations.',
